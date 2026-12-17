@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE BOUNDARY TREE — An Interactive Thriller</title>
+  <meta name="description" content="A scroll-driven interactive paranormal thriller set near Kanniyakumari." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-scene="0" data-sound="off">
+  <!-- Fixed Atmospheric Backdrop & Overlays -->
+  <div class="atmosphere-bg" aria-hidden="true">
+    <div class="bg-layer bg-prologue is-active" data-bg="0"></div>
+    <div class="bg-layer bg-chat" data-bg="1"></div>
+    <div class="bg-layer bg-tree" data-bg="2"></div>
+    <div class="bg-layer bg-behind" data-bg="3"></div>
+    <div class="bg-layer bg-road" data-bg="4"></div>
+    <div class="bg-layer bg-cctv" data-bg="5"></div>
+    <div class="bg-layer bg-dossier" data-bg="6"></div>
+  </div>
+
+  <!-- Particle Canvas (Jasmine petals in Ch 5, Amber embers in Ch 6, subtle night dust in Ch 2) -->
+  <canvas id="atmosphere-canvas" aria-hidden="true"></canvas>
+
+  <!-- Film Grain, Scanline & Vignette Overlays -->
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="cctv-global-scanlines" aria-hidden="true"></div>
+  <div class="glitch-flash-overlay" id="glitch-overlay" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Minimal Floating Audio Mini-Control (shown only after leaving title screen) -->
+  <button
+    type="button"
+    id="floating-sound-toggle"
+    class="floating-sound-btn"
+    aria-label="Toggle ambient sound"
+    aria-pressed="false"
+  >
+    <span class="sound-eq" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </span>
+    <span class="mono-xs" id="floating-sound-label">SOUND OFF</span>
+  </button>
+
+  <!-- Side Vertical Chapter Progress Indicator -->
+  <nav class="chapter-rail" aria-label="Chapter progress">
+    <div class="rail-track" aria-hidden="true">
+      <div class="rail-fill" id="rail-fill"></div>
+    </div>
+    <ol class="rail-list">
+      <li>
+        <a href="#prologue" class="rail-dot is-active" data-target="0" aria-label="Prologue: The Boundary Tree">
+          <span class="rail-pip"></span>
+          <span class="rail-label">00 // Title</span>
+        </a>
+      </li>
+      <li>
+        <a href="#scene-1" class="rail-dot" data-target="1" aria-label="Chapter 1: 11:00 PM">
+          <span class="rail-pip"></span>
+          <span class="rail-label">01 // 11:00 PM</span>
+        </a>
+      </li>
+      <li>
+        <a href="#scene-2" class="rail-dot" data-target="2" aria-label="Chapter 2: Under the Tree">
+          <span class="rail-pip"></span>
+          <span class="rail-label">02 // Under the Tree</span>
+        </a>
+      </li>
+      <li>
+        <a href="#scene-3" class="rail-dot" data-target="3" aria-label="Chapter 3: The Voice Behind You">
+          <span class="rail-pip"></span>
+          <span class="rail-label">03 // Behind You</span>
+        </a>
+      </li>
+      <li>
+        <a href="#scene-4" class="rail-dot" data-target="4" aria-label="Chapter 4: 50 Meters Ahead">
+          <span class="rail-pip"></span>
+          <span class="rail-label">04 // 50m Ahead</span>
+        </a>
+      </li>
+      <li>
+        <a href="#scene-5" class="rail-dot" data-target="5" aria-label="Chapter 5: Ward 04 CCTV">
+          <span class="rail-pip"></span>
+          <span class="rail-label">05 // Ward 04</span>
+        </a>
+      </li>
+      <li>
+        <a href="#scene-6" class="rail-dot" data-target="6" aria-label="Chapter 6: The Boundary Reveal">
+          <span class="rail-pip"></span>
+          <span class="rail-label">06 // The Boundary</span>
+        </a>
+      </li>
+    </ol>
+  </nav>
+
+  <main id="experience">
+    <!-- ============================================================
+         PROLOGUE / TITLE SCREEN
+         ============================================================ -->
+    <section id="prologue" class="scene scene-prologue" data-scene-index="0">
+      <div class="prologue-backdrop-svg" aria-hidden="true">
+        <svg viewBox="0 0 800 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M400 880 C396 740, 392 610, 402 470 C408 380, 380 310, 320 245 M402 470 C442 365, 510 290, 590 220 M398 520 C330 430, 240 385, 160 330 M405 390 C435 280, 440 190, 415 100 M396 630 C360 720, 310 810, 230 880 M404 640 C445 730, 505 815, 585 885 M320 245 C270 190, 240 130, 245 75 M590 220 C645 170, 680 120, 680 70"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            opacity="0.22"
+          />
+          <path
+            d="M275 305 C270 430, 260 540, 275 670 M515 280 C525 410, 520 535, 508 690 M360 285 C355 430, 365 560, 352 720"
+            stroke="currentColor"
+            stroke-width="1"
+            stroke-dasharray="4 6"
+            opacity="0.18"
+          />
+        </svg>
+      </div>
+
+      <div class="prologue-inner">
+        <p class="mono-stamp prologue-coords">
+          08.0883° N, 77.5385° E &nbsp;//&nbsp; KANNIYAKUMARI FOREST PERIMETER &nbsp;//&nbsp; OCT 2017
+        </p>
+
+        <h1 class="title-display">
+          <span class="title-the">THE</span>
+          <span class="title-main">BOUNDARY TREE</span>
+        </h1>
+
+        <p class="prologue-logline">
+          An interactive night-drive thriller. Some borders were never drawn to keep trespassers out—they were drawn to keep something in.
+        </p>
+
+        <div class="prologue-controls">
+          <button
+            type="button"
+            id="hero-sound-toggle"
+            class="sound-toggle-btn"
+            aria-pressed="false"
+          >
+            <span class="sound-dot" aria-hidden="true"></span>
+            <span class="sound-eq" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </span>
+            <span class="sound-btn-text" id="hero-sound-label">Sound: Off</span>
+          </button>
+          <p class="mono-hint">Sound On / Off &nbsp;·&nbsp; Scroll slowly for best atmosphere</p>
+        </div>
+      </div>
+
+      <a href="#scene-1" class="scroll-cue" aria-label="Scroll to Chapter 1">
+        <span class="mono-xs">SCROLL TO ENTER THE NIGHT</span>
+        <span class="scroll-line" aria-hidden="true"></span>
+      </a>
+    </section>
+
+    <!-- ============================================================
+         CHAPTER 01: 11:00 PM SECRET CHAT
+         ============================================================ -->
+    <section id="scene-1" class="scene scene-scroll-track scene-chat" data-scene-index="1">
+      <div class="sticky-stage chat-stage">
+        <header class="chapter-header">
+          <div class="chapter-meta">
+            <span class="mono-tag">CHAPTER 01</span>
+            <span class="mono-time">11:00 PM &nbsp;·&nbsp; ESTATE ACCESS ROAD</span>
+          </div>
+          <h2 class="editorial-heading">The Signal Under the Canopy</h2>
+          <p class="chapter-lead">
+            Engine ticking cool in the dark. Outside the windshield, the rubber trees end where an unmapped banyan stands over a weathered boundary stone.
+          </p>
+        </header>
+
+        <div class="chat-experience">
+          <div class="phone-frame" role="region" aria-label="Rishi's smartphone chat">
+            <div class="phone-glow" aria-hidden="true"></div>
+
+            <!-- Incoming Call Overlay from Kavya -->
+            <div class="incoming-call-banner" id="kavya-call" aria-live="polite" data-state="hidden">
+              <div class="call-avatar" aria-hidden="true">K</div>
+              <div class="call-details">
+                <span class="call-kicker">INCOMING CALL</span>
+                <strong class="call-name">Kavya</strong>
+                <span class="call-sub" id="kavya-call-sub">Mobile · Calling again...</span>
+              </div>
+              <div class="call-actions" aria-hidden="true">
+                <span class="call-pill call-decline">✕</span>
+                <span class="call-pill call-accept">✆</span>
+              </div>
+            </div>
+
+            <!-- Phone Status Bar -->
+            <div class="phone-statusbar">
+              <span class="mono-xs">23:00</span>
+              <div class="phone-notch" aria-hidden="true"></div>
+              <span class="mono-xs phone-signal">1 BAR · LTE</span>
+            </div>
+
+            <!-- Chat Header -->
+            <div class="chat-contact-bar">
+              <div class="contact-avatar" aria-hidden="true">D</div>
+              <div class="contact-meta">
+                <strong>Dhanya</strong>
+                <span class="contact-status" id="dhanya-status">last seen 22:57</span>
+              </div>
+            </div>
+
+            <!-- Chat Messages Stream -->
+            <div class="chat-messages" id="chat-messages">
+              <div class="chat-day-divider"><span>TONIGHT · 11:00 PM</span></div>
+
+              <article class="msg msg-out" data-step="0">
+                <p>Made it past the checkpost. Nobody on the estate road.</p>
+                <time>22:58</time>
+              </article>
+
+              <article class="msg msg-in" data-step="1">
+                <p>You reached the old boundary marker already?</p>
+                <time>22:59</time>
+              </article>
+
+              <article class="msg msg-out" data-step="2">
+                <p>Yeah. Parked right by the giant tree. Why is the air freezing here?</p>
+                <time>22:59</time>
+              </article>
+
+              <article class="msg msg-in" data-step="3">
+                <p>Don't cross the red stone. Wait for me under the canopy.</p>
+                <time>23:00</time>
+              </article>
+
+              <article class="msg msg-out" data-step="4">
+                <p>Wait—aren't you already here? Someone's standing by the trunk.</p>
+                <time>23:00</time>
+              </article>
+
+              <article class="msg msg-in msg-chilling" data-step="5">
+                <p>Rishi. I haven't left the main road. I'm still ten minutes out.</p>
+                <time>23:01</time>
+              </article>
+
+              <div class="typing-indicator" id="chat-typing" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <!-- Missed Call Footer Note -->
+            <div class="missed-call-chip" id="missed-call-chip">
+              <span>✆ Missed call from Kavya (Ignored)</span>
+            </div>
+          </div>
+
+          <div class="scroll-progress-cue">
+            <span class="mono-xs" id="chat-cue-text">KEEP SCROLLING TO READ THREAD</span>
+            <div class="mini-bar"><span id="chat-mini-fill"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         CHAPTER 02: UNDER THE TREE (INTERACTIVE FLASHLIGHT)
+         ============================================================ -->
+    <section id="scene-2" class="scene scene-tree" data-scene-index="2">
+      <div class="tree-container">
+        <header class="chapter-header chapter-header-overlay">
+          <div class="chapter-meta">
+            <span class="mono-tag">CHAPTER 02</span>
+            <span class="mono-time">11:14 PM &nbsp;·&nbsp; UNDER THE TREE</span>
+          </div>
+          <h2 class="editorial-heading">Sweep the Beam Through the Roots</h2>
+          <p class="chapter-lead">
+            The headlights are off. Move your cursor or finger across the darkness to sweep Rishi's phone flashlight over the boundary tree.
+          </p>
+          <div class="clue-hud">
+            <span class="mono-xs" id="clue-counter">CLUES ILLUMINATED: 0 / 4</span>
+            <span class="mono-xs clue-instruction">Move mouse / touch over the canopy below</span>
+          </div>
+        </header>
+
+        <div
+          class="flashlight-stage"
+          id="flashlight-stage"
+          role="region"
+          aria-label="Interactive dark forest flashlight exploration"
+        >
+          <!-- Layer A: Faint Moonlit Silhouette (always barely visible) -->
+          <div class="tree-base-layer" aria-hidden="true">
+            <svg class="tree-svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMax slice">
+              <!-- Ground horizon -->
+              <path d="M0 640 Q300 615 600 635 T1200 630 L1200 720 L0 720 Z" fill="#030711" />
+              <!-- Towering gnarled boundary tree -->
+              <path
+                d="M545 650 C550 540, 560 440, 540 340 C515 245, 430 190, 315 140 C375 185, 435 235, 470 295 C380 260, 275 260, 175 280 C280 285, 390 300, 485 350 C520 430, 510 545, 485 645 Z"
+                fill="#071124"
+              />
+              <path
+                d="M655 648 C650 530, 645 430, 675 335 C715 235, 815 170, 935 125 C860 175, 795 225, 750 285 C845 255, 955 255, 1050 280 C945 285, 835 295, 735 345 C695 435, 700 545, 725 648 Z"
+                fill="#071124"
+              />
+              <!-- Main heavy trunk -->
+              <path
+                d="M525 655 C548 530, 558 415, 552 290 C548 210, 520 125, 480 40 C535 110, 580 185, 598 250 C622 170, 665 95, 720 35 C680 125, 650 205, 648 290 C645 415, 655 535, 682 655 Z"
+                fill="#071124"
+              />
+              <!-- Hanging aerial roots -->
+              <path
+                d="M360 285 Q352 440 365 625 M430 315 Q424 470 436 635 M770 295 Q782 450 768 630 M860 280 Q868 440 854 625"
+                stroke="#0a1730"
+                stroke-width="6"
+                fill="none"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+
+          <!-- Layer B: Flashlight Illuminated Reveal Layer (masked by cursor radial beam) -->
+          <div class="tree-reveal-layer" id="tree-reveal-layer">
+            <svg class="tree-svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+              <defs>
+                <radialGradient id="moonMist" cx="50%" cy="35%" r="60%">
+                  <stop offset="0%" stop-color="#3a5f9e" stop-opacity="0.35" />
+                  <stop offset="100%" stop-color="#081226" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <rect width="1200" height="720" fill="url(#moonMist)" />
+              <path d="M0 640 Q300 615 600 635 T1200 630 L1200 720 L0 720 Z" fill="#0d1b33" />
+
+              <!-- Lit Bark & Branches -->
+              <path
+                d="M525 655 C548 530, 558 415, 552 290 C548 210, 520 125, 480 40 C535 110, 580 185, 598 250 C622 170, 665 95, 720 35 C680 125, 650 205, 648 290 C645 415, 655 535, 682 655 Z"
+                fill="#162844"
+                stroke="#3b5e94"
+                stroke-width="1.5"
+              />
+              <path
+                d="M545 650 C550 540, 560 440, 540 340 C515 245, 430 190, 315 140 C375 185, 435 235, 470 295 C380 260, 275 260, 175 280 C280 285, 390 300, 485 350 C520 430, 510 545, 485 645 Z"
+                fill="#13233d"
+                stroke="#2e4d7a"
+                stroke-width="1.2"
+              />
+              <path
+                d="M655 648 C650 530, 645 430, 675 335 C715 235, 815 170, 935 125 C860 175, 795 225, 750 285 C845 255, 955 255, 1050 280 C945 285, 835 295, 735 345 C695 435, 700 545, 725 648 Z"
+                fill="#13233d"
+                stroke="#2e4d7a"
+                stroke-width="1.2"
+              />
+              <!-- Hanging aerial roots -->
+              <path
+                d="M360 285 Q352 440 365 625 M430 315 Q424 470 436 635 M770 295 Q782 450 768 630 M860 280 Q868 440 854 625"
+                stroke="#365787"
+                stroke-width="5"
+                fill="none"
+                stroke-linecap="round"
+              />
+              <!-- Boundary Stone at base left -->
+              <path d="M290 642 L302 588 L345 584 L356 642 Z" fill="#2c3e5e" stroke="#6486bd" stroke-width="1.5" />
+              <line x1="305" y1="605" x2="342" y2="605" stroke="#a63e4a" stroke-width="4" />
+
+              <!-- Scratch marks on trunk -->
+              <g stroke="#8bb2eb" stroke-width="2" opacity="0.7">
+                <line x1="572" y1="365" x2="582" y2="412" />
+                <line x1="582" y1="362" x2="592" y2="410" />
+                <line x1="592" y1="364" x2="602" y2="412" />
+              </g>
+
+              <!-- Eerie motionless silhouette standing tucked beside right side of trunk -->
+              <g class="tree-shadow-figure" opacity="0.92">
+                <ellipse cx="695" cy="402" rx="18" ry="22" fill="#050a14" stroke="#6d94d1" stroke-width="1.2" />
+                <path
+                  d="M678 424 C668 450, 666 530, 664 636 L724 636 C722 528, 720 450, 710 424 Z"
+                  fill="#060c18"
+                  stroke="#79a0db"
+                  stroke-width="1.2"
+                />
+                <!-- Subtle pale draped border & dark hair tendrils -->
+                <path d="M675 402 C666 440, 668 485, 672 515 M713 402 C722 435, 720 480, 716 510" stroke="#99bced" stroke-width="1.4" fill="none" opacity="0.55" />
+              </g>
+
+              <!-- Scattered pale jasmine petals near base -->
+              <g fill="#d9e8ff" opacity="0.85">
+                <ellipse cx="560" cy="634" rx="5" ry="2.2" transform="rotate(-18 560 634)" />
+                <ellipse cx="585" cy="642" rx="4.5" ry="2" transform="rotate(25 585 642)" />
+                <ellipse cx="622" cy="638" rx="5" ry="2.2" transform="rotate(-8 622 638)" />
+                <ellipse cx="655" cy="644" rx="4" ry="2" transform="rotate(34 655 644)" />
+                <ellipse cx="735" cy="640" rx="5" ry="2.2" transform="rotate(-28 735 640)" />
+              </g>
+            </svg>
+
+            <!-- Hidden Text Clues inside the illuminated layer -->
+            <button type="button" class="tree-clue" data-clue="0" style="left: 20%; top: 73%;">
+              <span class="clue-tag">CLUE 01 // BOUNDARY STONE</span>
+              <span class="clue-copy">“1968 SURVEY LINE — DO NOT STEP PAST AFTER DUSK”</span>
+            </button>
+
+            <button type="button" class="tree-clue" data-clue="1" style="left: 38%; top: 29%;">
+              <span class="clue-tag">CLUE 02 // BARK SURFACE</span>
+              <span class="clue-copy">Three deep claw-like gouges at eye height. Fresh sap weeping.</span>
+            </button>
+
+            <button type="button" class="tree-clue" data-clue="2" style="left: 69%; top: 53%;">
+              <span class="clue-tag">CLUE 03 // BESIDE THE TRUNK</span>
+              <span class="clue-copy">A figure stands perfectly still against the bark—face turned away.</span>
+            </button>
+
+            <button type="button" class="tree-clue" data-clue="3" style="left: 50%; top: 83%;">
+              <span class="clue-tag">CLUE 04 // ROOTS &amp; ASH</span>
+              <span class="clue-copy">Crushed white jasmine petals. The air turns sweet and icy.</span>
+            </button>
+          </div>
+
+          <!-- Flashlight Volumetric Glow Circle -->
+          <div class="flashlight-beam" id="flashlight-beam" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         CHAPTER 03: THE VOICE BEHIND YOU (GLITCH TWIST)
+         ============================================================ -->
+    <section id="scene-3" class="scene scene-scroll-track scene-behind" data-scene-index="3">
+      <div class="sticky-stage behind-stage" id="behind-stage" data-twist="before">
+        <header class="chapter-header">
+          <div class="chapter-meta">
+            <span class="mono-tag">CHAPTER 03</span>
+            <span class="mono-time" id="scene3-time">11:17 PM &nbsp;·&nbsp; THE VOICE BEHIND YOU</span>
+          </div>
+          <h2 class="editorial-heading">Wait—Who Was By the Bark?</h2>
+        </header>
+
+        <div class="behind-grid">
+          <!-- Tree Frame where the figure vanishes cleanly on scroll -->
+          <div class="trunk-frame" id="trunk-frame">
+            <div class="trunk-scan-glitch" aria-hidden="true"></div>
+            <svg viewBox="0 0 460 440" class="trunk-closeup-svg" aria-label="Boundary tree trunk view">
+              <rect width="460" height="440" fill="#060c18" />
+              <!-- Close-up trunk & hanging roots -->
+              <path d="M120 440 C145 300, 152 160, 130 0 L248 0 C228 160, 232 300, 255 440 Z" fill="#121d33" stroke="#314c78" stroke-width="1.5" />
+              <path d="M75 0 Q88 210 72 440 M325 0 Q314 210 330 440" stroke="#22365c" stroke-width="4" fill="none" />
+
+              <!-- The Figure that VANISHES cleanly when twist triggers -->
+              <g class="vanishing-figure" id="vanishing-figure">
+                <ellipse cx="305" cy="175" rx="22" ry="27" fill="#04070e" stroke="#85a8de" stroke-width="1.4" />
+                <path
+                  d="M282 204 C268 242, 265 340, 262 435 L348 435 C344 340, 342 242, 326 204 Z"
+                  fill="#050912"
+                  stroke="#90b4eb"
+                  stroke-width="1.4"
+                />
+                <path d="M278 175 C268 230, 270 295, 275 340 M330 175 C340 230, 338 295, 333 340" stroke="#b7d2f7" stroke-width="1.5" fill="none" opacity="0.55" />
+              </g>
+            </svg>
+            <div class="trunk-caption mono-xs" id="trunk-caption">SILHOUETTE DETECTED BY TRUNK</div>
+          </div>
+
+          <!-- Voice Beat from Behind -->
+          <div class="voice-behind-panel" id="voice-behind-panel">
+            <p class="mono-alert-line">SCROLL MOMENT // TURN AROUND</p>
+            <blockquote class="whisper-quote">
+              “Rishi? Why are you standing out here in the dark?”
+            </blockquote>
+            <p class="behind-narration">
+              Warm breath grazes his left shoulder. Startled, Rishi whips his flashlight around—and beams it straight into <strong>Dhanya’s</strong> wide eyes. She just walked up the gravel path from the road behind him.
+            </p>
+            <p class="behind-punchline">
+              When he swings the beam back toward the boundary tree, the bark is bare. Only a lingering wake of crushed jasmine hangs in the cold air.
+            </p>
+            <button type="button" class="retrigger-glitch-btn" id="retrigger-glitch-btn">
+              Replay Flicker Beat
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         CHAPTER 04: 50 METERS AHEAD (HEADLIGHTS + POV + CHOICE)
+         ============================================================ -->
+    <section id="scene-4" class="scene scene-road" data-scene-index="4">
+      <div class="road-container">
+        <header class="chapter-header">
+          <div class="chapter-meta">
+            <span class="mono-tag">CHAPTER 04</span>
+            <span class="mono-time">11:24 PM &nbsp;·&nbsp; FOREST ROAD, KM 14</span>
+          </div>
+          <h2 class="editorial-heading">50 Meters Ahead in High Beams</h2>
+          <p class="chapter-lead">
+            Both doors shut. Engine roaring toward the highway—until the headlights catch something dead-center on the wet tarmac. Switch perspectives.
+          </p>
+        </header>
+
+        <!-- Windshield & Headlights Stage -->
+        <div class="windshield-stage" id="windshield-stage" data-pov="rishi">
+          <!-- POV Controls Bar -->
+          <div class="pov-bar">
+            <span class="mono-xs pov-indicator-text" id="pov-status-label">VIEWING THROUGH: RISHI'S EYES</span>
+            <div class="pov-toggle" role="group" aria-label="Perspective toggle">
+              <button type="button" class="pov-btn is-active" data-pov-btn="rishi" aria-pressed="true">
+                Rishi’s Eyes
+              </button>
+              <button type="button" class="pov-btn" data-pov-btn="dhanya" aria-pressed="false">
+                Dhanya’s Eyes
+              </button>
+            </div>
+          </div>
+
+          <!-- Car Interior & Road Viewport -->
+          <div class="car-viewport">
+            <!-- Forest corridor & tarmac -->
+            <div class="road-corridor" aria-hidden="true">
+              <div class="headlight-cone cone-left"></div>
+              <div class="headlight-cone cone-right"></div>
+              <div class="wet-tarmac">
+                <div class="road-centerline"></div>
+                <span class="distance-marker mono-xs">50m AHEAD</span>
+              </div>
+            </div>
+
+            <!-- Silhouetted Figure in Headlights (visible in Rishi's POV, gone in Dhanya's POV) -->
+            <div class="road-figure" id="road-figure" aria-hidden="true">
+              <div class="road-figure-shadow"></div>
+              <svg viewBox="0 0 140 270" class="road-figure-svg">
+                <!-- Pale draped silhouette standing unnaturally still -->
+                <ellipse cx="70" cy="36" rx="14" ry="18" fill="#090a0e" stroke="#eef4ff" stroke-width="0.9" stroke-opacity="0.55" />
+                <path
+                  d="M52 54 C42 66, 39 102, 34 152 L28 244 L112 244 L104 148 C100 100, 96 66, 86 54 Z"
+                  fill="#090a0e"
+                  stroke="#eef4ff"
+                  stroke-width="1.25"
+                  stroke-opacity="0.72"
+                />
+                <!-- Draped pallu fold & windblown hair strands -->
+                <path d="M55 58 C62 110, 84 155, 106 205" stroke="#dce9ff" stroke-width="1" fill="none" opacity="0.4" />
+                <path d="M56 32 C40 52, 34 90, 29 128 M84 32 C98 50, 105 86, 109 124" stroke="#0c0e14" stroke-width="3.2" fill="none" />
+              </svg>
+            </div>
+
+            <!-- Car Interior Frame / Rearview Mirror / Dashboard Silhouette -->
+            <div class="car-dashboard" aria-hidden="true">
+              <div class="rearview-mirror">
+                <span class="mono-xs">REAR: PITCH BLACK</span>
+              </div>
+              <div class="dash-hood">
+                <div class="dash-cluster">
+                  <span class="mono-xs">RPM 2400</span>
+                  <span class="mono-xs dash-warn">HIGH BEAM ON</span>
+                  <span class="mono-xs">00 KM/H</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-time POV Narrative Caption -->
+          <p class="pov-caption" id="pov-caption">
+            <strong>Rishi’s Eyes:</strong> She stands motionless fifty meters ahead in blinding white glare, bare feet on wet tar—casting a shadow that reaches all the way to the bumper.
+          </p>
+
+          <!-- Interactive 2-Button Tension Moment -->
+          <div class="tension-panel" id="tension-panel">
+            <div class="tension-prompt">
+              <span class="mono-xs tension-kicker">DECISION POINT // HEART RATE SPIKING</span>
+              <p>The headlights flicker once. Dhanya grabs your arm: <em>“Rishi, there is nothing on the road—drive!”</em></p>
+            </div>
+
+            <div class="tension-buttons">
+              <button type="button" class="tension-btn" data-choice="lock">
+                <span class="btn-title">Lock the Doors</span>
+                <span class="btn-sub mono-xs">Seal the cabin. Keep the engine running.</span>
+              </button>
+              <button type="button" class="tension-btn" data-choice="run">
+                <span class="btn-title">Run into the Woods</span>
+                <span class="btn-sub mono-xs">Bolt blindly away from the headlights.</span>
+              </button>
+            </div>
+
+            <div class="tension-outcome" id="tension-outcome" aria-live="polite" hidden>
+              <span class="mono-xs outcome-badge" id="outcome-badge">OUTCOME</span>
+              <p class="outcome-text" id="outcome-text"></p>
+              <p class="outcome-convergence" id="outcome-convergence"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         CHAPTER 05: WARD 04 — 12:15 AM (HOSPITAL CCTV)
+         ============================================================ -->
+    <section id="scene-5" class="scene scene-cctv" data-scene-index="5">
+      <div class="cctv-container">
+        <header class="chapter-header">
+          <div class="chapter-meta">
+            <span class="mono-tag">CHAPTER 05</span>
+            <span class="mono-time">12:15 AM &nbsp;·&nbsp; TALUK GENERAL HOSPITAL</span>
+          </div>
+          <h2 class="editorial-heading">Ward 04 — Observation Feed</h2>
+          <p class="chapter-lead">
+            Found collapsed near the forest culvert at midnight. Physically unharmed. Yet the corridor surveillance camera refused to stop flagging an occupant beside his bed.
+          </p>
+        </header>
+
+        <!-- CCTV Monitor Frame -->
+        <div class="cctv-monitor" role="region" aria-label="Ward 04 Hospital CCTV Feed">
+          <!-- Top Telemetry Overlay -->
+          <div class="cctv-hud-top">
+            <div class="rec-group">
+              <span class="rec-dot" aria-hidden="true"></span>
+              <span class="mono-cctv">REC &nbsp;//&nbsp; CAM-04 [WARD 04 — NORTH]</span>
+            </div>
+            <div class="cctv-clock mono-cctv" id="cctv-live-clock">
+              2017-10-14 &nbsp; 12:15:00 AM
+            </div>
+          </div>
+
+          <!-- Green Monochrome Room Composition -->
+          <div class="cctv-room">
+            <!-- Corner Bracket Crosshairs -->
+            <div class="cctv-corners" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+
+            <svg viewBox="0 0 960 500" class="cctv-room-svg" aria-label="CCTV angle showing Ward 04 hospital bed and empty space beside it">
+              <defs>
+                <radialGradient id="cctvVignette" cx="50%" cy="50%" r="70%">
+                  <stop offset="55%" stop-color="#0d2914" stop-opacity="0" />
+                  <stop offset="100%" stop-color="#020a04" stop-opacity="0.85" />
+                </radialGradient>
+                <pattern id="floorTile" width="48" height="48" patternUnits="userSpaceOnUse">
+                  <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#225e32" stroke-width="0.8" opacity="0.45" />
+                </pattern>
+              </defs>
+
+              <!-- Hospital Floor & Wall perspective -->
+              <rect width="960" height="500" fill="#071a0d" />
+              <polygon points="0,150 960,150 960,500 0,500" fill="url(#floorTile)" />
+              <line x1="0" y1="150" x2="960" y2="150" stroke="#3aa859" stroke-width="1.5" opacity="0.5" />
+              <!-- Wall window blind shadows -->
+              <rect x="70" y="34" width="170" height="92" fill="#0b2814" stroke="#3ca35a" stroke-width="1.2" opacity="0.65" />
+              <line x1="70" y1="58" x2="240" y2="58" stroke="#2a7a42" stroke-width="1" />
+              <line x1="70" y1="80" x2="240" y2="80" stroke="#2a7a42" stroke-width="1" />
+              <line x1="70" y1="102" x2="240" y2="102" stroke="#2a7a42" stroke-width="1" />
+
+              <!-- IV Stand & Vital Monitor Console -->
+              <line x1="190" y1="130" x2="190" y2="335" stroke="#6dff9a" stroke-width="2.5" opacity="0.7" />
+              <rect x="180" y="146" width="20" height="32" rx="4" fill="#328f4d" opacity="0.65" />
+              <rect x="155" y="332" width="70" height="8" fill="#46b566" opacity="0.6" />
+
+              <!-- Hospital Bed (Left-Center) -->
+              <g transform="translate(230, 185)">
+                <!-- Bed frame -->
+                <rect x="0" y="0" width="240" height="190" rx="10" fill="#0f331a" stroke="#61e688" stroke-width="2" />
+                <!-- Pillow -->
+                <rect x="42" y="16" width="156" height="44" rx="8" fill="#1b542c" stroke="#75f29a" stroke-width="1.2" />
+                <!-- Sleeping Patient (Rishi) under blanket -->
+                <circle cx="120" cy="42" r="21" fill="#2c7542" stroke="#98ffb6" stroke-width="1.4" />
+                <path d="M24 72 Q120 56 216 72 L218 175 L22 175 Z" fill="#1d5930" stroke="#72ed96" stroke-width="1.5" />
+                <!-- Bedrails -->
+                <line x1="6" y1="50" x2="6" y2="155" stroke="#8fffb0" stroke-width="3" />
+                <line x1="234" y1="50" x2="234" y2="155" stroke="#8fffb0" stroke-width="3" />
+              </g>
+
+              <!-- Empty floor space next to bed (Right side, x=560..760) -->
+              <text x="665" y="425" fill="#47a663" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle" opacity="0.6">
+                FLOOR AREA B // UNOCCUPIED
+              </text>
+
+              <rect width="960" height="500" fill="url(#cctvVignette)" />
+            </svg>
+
+            <!-- Floating Monochrome Jasmine Petals Inside CCTV Feed -->
+            <div class="cctv-petals" aria-hidden="true">
+              <span class="petal p1"></span>
+              <span class="petal p2"></span>
+              <span class="petal p3"></span>
+              <span class="petal p4"></span>
+              <span class="petal p5"></span>
+              <span class="petal p6"></span>
+            </div>
+
+            <!-- Dashed Red Motion-Detection Box over EMPTY space next to bed -->
+            <div class="motion-detect-box" aria-label="Motion detection anomaly box over empty floor space">
+              <div class="motion-header mono-cctv">
+                <span>MOTION DETECTED</span>
+                <span>11.4°C</span>
+              </div>
+              <div class="motion-reticle" aria-hidden="true"></div>
+              <div class="motion-footer mono-cctv">
+                <span>OBJ_02 // STANDING</span>
+                <span>CONF 94%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Telemetry + Animated Heartbeat ECG -->
+          <div class="cctv-hud-bottom">
+            <div class="ecg-module">
+              <div class="ecg-label-row">
+                <span class="ecg-status-badge">VITALS: NORMAL</span>
+                <span class="mono-cctv">HR 68 BPM &nbsp;·&nbsp; SpO₂ 99% &nbsp;·&nbsp; BP 118/76</span>
+              </div>
+              <svg viewBox="0 0 420 58" class="ecg-svg" aria-label="Animated heartbeat ECG waveform">
+                <!-- Faint baseline grid -->
+                <path d="M0 32 L420 32" stroke="#1f6132" stroke-width="1" stroke-dasharray="3 4" />
+                <!-- Repeating PQRST Heartbeat Waveform -->
+                <path
+                  class="ecg-trace"
+                  d="M0 32 L42 32 L50 26 L56 32 L68 32 L73 37 L80 8 L87 48 L93 32 L106 32 Q115 22 124 32 L175 32 L183 26 L189 32 L201 32 L206 37 L213 8 L220 48 L226 32 L239 32 Q248 22 257 32 L308 32 L316 26 L322 32 L334 32 L339 37 L346 8 L353 48 L359 32 L372 32 Q381 22 390 32 L420 32"
+                  fill="none"
+                  stroke="#6dff9a"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <div class="cctv-note mono-cctv">
+              <span>NOTE: SWEET JASMINE RESIDUE DETECTED IN WARD CORRIDOR</span>
+              <span>BED OCCUPANT: RISHI K. (UNRESPONSIVE TO CALLS FROM KAVYA)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         CHAPTER 06: THE BOUNDARY REVEAL (DOSSIER + REPLAY)
+         ============================================================ -->
+    <section id="scene-6" class="scene scene-dossier" data-scene-index="6">
+      <div class="dossier-container">
+        <header class="chapter-header">
+          <div class="chapter-meta">
+            <span class="mono-tag">CHAPTER 06</span>
+            <span class="mono-time">CASE DOSSIER &nbsp;·&nbsp; THE BOUNDARY REVEAL</span>
+          </div>
+          <h2 class="editorial-heading">What Lives Inside the Bark</h2>
+        </header>
+
+        <article class="case-dossier-card">
+          <div class="dossier-top-strip">
+            <div>
+              <span class="mono-xs">DISTRICT ARCHIVE // KANNIYAKUMARI BORDERLANDS</span>
+              <h3 class="dossier-title">CASE FILE: ELLAI MARAM (THE BOUNDARY TREE)</h3>
+            </div>
+            <div class="classified-stamp">BOUND // DO NOT CROSS</div>
+          </div>
+
+          <div class="dossier-grid">
+            <div class="dossier-block">
+              <h4 class="mono-xs dossier-kicker">01 // FOLKLORE &amp; BOUNDARY BINDING</h4>
+              <p>
+                Local oral histories across the southern hill border speak of a <strong>Yakshini</strong> consecrated centuries ago—bound not by iron, but by inscribed copper <em>yantram</em> buried beneath the roots of an ancient banyan at Survey Marker 419-B.
+              </p>
+              <p>
+                She is forbidden from stepping past the village boundary stone on her own. Her prison is the tree’s shade. Yet anyone who lingers under its branches past midnight—or breaks the silence while ignoring those calling them home—carries her scent past the line.
+              </p>
+            </div>
+
+            <div class="dossier-block">
+              <h4 class="mono-xs dossier-kicker">02 // RECONCILED TIMELINE</h4>
+              <ul class="dossier-timeline">
+                <li>
+                  <time>23:00</time>
+                  <span>Rishi parks beneath the boundary tree; ignores repeated calls from Kavya.</span>
+                </li>
+                <li>
+                  <time>23:14</time>
+                  <span>Enters root perimeter alone; fresh jasmine petals noted at the base stone.</span>
+                </li>
+                <li>
+                  <time>23:17</time>
+                  <span>Dhanya arrives from behind; silhouette vanishes from the bark.</span>
+                </li>
+                <li>
+                  <time>23:24</time>
+                  <span>High-beam apparition visible only to Rishi; panic drives him back to the tree.</span>
+                </li>
+                <li>
+                  <time>00:15</time>
+                  <span>Admitted to Ward 04 with normal vitals while thermal motion logs beside his bed.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="dossier-closing">
+            <p class="closing-epigraph">
+              “The boundary tree never chases anyone down the road. You only ever meet it when you bring the dark home with you.”
+            </p>
+
+            <div class="dossier-actions">
+              <button type="button" id="replay-btn" class="replay-btn">
+                <span class="replay-icon" aria-hidden="true">↺</span>
+                <span>Replay Experience</span>
+              </button>
+              <span class="mono-xs">ARCHIVE CLOSED · RESET ALL SCENES</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

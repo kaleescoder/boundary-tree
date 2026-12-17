@@ -1,0 +1,2119 @@
+/* ==========================================================================
+   THE BOUNDARY TREE — Cinematic Scroll-Driven Thriller Stylesheet
+   ========================================================================== */
+
+:root {
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --text-main: #edf1f7;
+  --text-muted: #98a4b8;
+  --text-dim: #66738a;
+
+  --accent-blue: #4a8cff;
+  --accent-moon: #7eb0ff;
+  --accent-cctv: #6eff9d;
+  --accent-crimson: #d9383a;
+  --accent-amber: #e68a2e;
+
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #030407;
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  overflow-x: clip;
+  background-color: #030407;
+  color: var(--text-main);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+a {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* ==========================================================================
+   FIXED ATMOSPHERIC BACKGROUND LAYERS & OVERLAYS
+   ========================================================================== */
+
+.atmosphere-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -4;
+  pointer-events: none;
+}
+
+.bg-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.95s var(--ease-cinematic);
+  will-change: opacity;
+}
+
+.bg-layer.is-active {
+  opacity: 1;
+}
+
+/* Prologue: Abyssal black + faint cold mist */
+.bg-prologue {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(44, 68, 112, 0.14) 0%, rgba(7, 10, 18, 0.65) 55%, #020306 100%);
+}
+
+/* Ch 1: Pitch black + smartphone blue glow */
+.bg-chat {
+  background:
+    radial-gradient(circle at 50% 56%, rgba(36, 107, 255, 0.22) 0%, rgba(12, 26, 58, 0.32) 32%, #030408 72%);
+}
+
+/* Ch 2: Moonlit midnight forest navy */
+.bg-tree {
+  background:
+    radial-gradient(circle at 50% 18%, rgba(120, 168, 255, 0.17) 0%, rgba(12, 29, 61, 0.85) 48%, #040a17 100%);
+}
+
+/* Ch 3: Stark disorienting void */
+.bg-behind {
+  background:
+    radial-gradient(circle at 38% 50%, rgba(154, 194, 255, 0.09) 0%, rgba(8, 11, 18, 0.95) 58%, #030407 100%);
+}
+
+/* Ch 4: Car interior charcoal + harsh white headlight cones */
+.bg-road {
+  background:
+    radial-gradient(ellipse 65% 48% at 50% 44%, rgba(235, 245, 255, 0.1) 0%, rgba(24, 27, 33, 0.72) 48%, #090a0d 100%);
+}
+
+/* Ch 5: Grainy green-tinted monochrome Hospital CCTV */
+.bg-cctv {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(22, 84, 42, 0.42) 0%, rgba(6, 24, 12, 0.92) 62%, #020a04 100%);
+}
+
+/* Ch 6: Deep ritual crimson & dark amber embers */
+.bg-dossier {
+  background:
+    radial-gradient(circle at 50% 78%, rgba(217, 119, 6, 0.16) 0%, rgba(74, 12, 18, 0.68) 44%, #130305 88%);
+}
+
+#atmosphere-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  pointer-events: none;
+}
+
+/* Subtle animated film grain using embedded SVG noise */
+.film-grain {
+  position: fixed;
+  inset: -40%;
+  width: 180%;
+  height: 180%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grainShift 0.55s steps(4) infinite;
+}
+
+body[data-scene="5"] .film-grain {
+  opacity: 0.095;
+}
+
+@keyframes grainShift {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-4%, 3%); }
+  50% { transform: translate(3%, -4%); }
+  75% { transform: translate(-3%, -2%); }
+  100% { transform: translate(2%, 4%); }
+}
+
+.cctv-global-scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(8, 28, 12, 0.28) 3px,
+    rgba(0, 0, 0, 0.34) 4px
+  );
+  transition: opacity 0.6s ease;
+}
+
+body[data-scene="5"] .cctv-global-scanlines {
+  opacity: 1;
+}
+
+.glitch-flash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0;
+  background: transparent;
+}
+
+.glitch-flash-overlay.is-flashing {
+  animation: sceneGlitchFlash 0.62s steps(1) forwards;
+}
+
+@keyframes sceneGlitchFlash {
+  0% {
+    opacity: 0.92;
+    background: linear-gradient(180deg, rgba(225, 240, 255, 0.88) 0%, rgba(16, 24, 38, 0.9) 34%, rgba(255, 45, 85, 0.28) 36%, rgba(0, 238, 255, 0.32) 70%, rgba(240, 248, 255, 0.85) 100%);
+  }
+  18% {
+    opacity: 0.15;
+    background: #020307;
+  }
+  34% {
+    opacity: 0.82;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(235, 245, 255, 0.9) 0px,
+      rgba(235, 245, 255, 0.9) 6px,
+      rgba(15, 22, 34, 0.85) 6px,
+      rgba(15, 22, 34, 0.85) 14px
+    );
+  }
+  52% {
+    opacity: 0.2;
+    background: rgba(88, 175, 255, 0.28);
+  }
+  70% {
+    opacity: 0.68;
+    background: rgba(235, 244, 255, 0.65);
+  }
+  100% {
+    opacity: 0;
+    background: transparent;
+  }
+}
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 44%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+/* ==========================================================================
+   TYPOGRAPHY HELPERS & SHARED LAYOUT
+   ========================================================================== */
+
+.mono-xs,
+.mono-stamp,
+.mono-tag,
+.mono-time,
+.mono-hint,
+.mono-cctv {
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.mono-xs {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.mono-stamp {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.mono-tag {
+  font-size: 0.72rem;
+  padding: 0.24rem 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 2px;
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.mono-time {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.editorial-heading {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(2rem, 4.4vw, 3.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  margin: 0.55rem 0 0.75rem;
+  color: #f4f7fb;
+}
+
+.chapter-header {
+  max-width: 720px;
+  margin: 0 auto 1.35rem;
+  text-align: center;
+}
+
+.chapter-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.chapter-lead {
+  margin: 0 auto;
+  max-width: 580px;
+  font-size: 0.98rem;
+  color: var(--text-muted);
+  font-weight: 300;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  padding: clamp(2.6rem, 4.8vh, 4.2rem) clamp(1.25rem, 4vw, 3.5rem);
+}
+
+/* ==========================================================================
+   FLOATING AUDIO MINI-CONTROL & VERTICAL CHAPTER RAIL
+   ========================================================================== */
+
+.floating-sound-btn {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.5rem;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.48rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(6, 9, 16, 0.72);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.floating-sound-btn.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.floating-sound-btn:hover {
+  border-color: rgba(255, 255, 255, 0.38);
+  background: rgba(14, 20, 34, 0.88);
+}
+
+.sound-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.sound-eq span {
+  display: block;
+  width: 2px;
+  height: 4px;
+  background: var(--text-muted);
+  border-radius: 2px;
+  transition: background 0.25s ease;
+}
+
+body[data-sound="on"] .sound-eq span {
+  background: var(--accent-moon);
+  animation: eqPulse 1.1s ease-in-out infinite alternate;
+}
+
+body[data-sound="on"] .sound-eq span:nth-child(2) { animation-delay: 0.22s; }
+body[data-sound="on"] .sound-eq span:nth-child(3) { animation-delay: 0.45s; }
+body[data-sound="on"] .sound-eq span:nth-child(4) { animation-delay: 0.15s; }
+
+@keyframes eqPulse {
+  0% { height: 3px; }
+  100% { height: 12px; }
+}
+
+/* Vertical Chapter Progress Rail */
+.chapter-rail {
+  position: fixed;
+  right: 1.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 85;
+  display: flex;
+  align-items: center;
+}
+
+.rail-track {
+  position: absolute;
+  right: 5px;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.rail-fill {
+  width: 100%;
+  height: 0%;
+  background: linear-gradient(180deg, #5e97ff, #e68a2e);
+  transition: height 0.12s linear;
+}
+
+.rail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.rail-dot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  text-decoration: none;
+  padding: 0.15rem 0;
+}
+
+.rail-pip {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: rgba(5, 8, 15, 0.88);
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.rail-label {
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-main);
+  background: rgba(6, 9, 15, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 0.2rem 0.52rem;
+  border-radius: 3px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(6px, -50%);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.rail-dot:hover .rail-label,
+.rail-dot:focus-visible .rail-label {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+.rail-dot.is-active .rail-pip {
+  transform: scale(1.28);
+  background: #edf4ff;
+  border-color: #edf4ff;
+  box-shadow: 0 0 12px rgba(126, 176, 255, 0.75);
+}
+
+body[data-scene="5"] .rail-dot.is-active .rail-pip {
+  background: var(--accent-cctv);
+  border-color: var(--accent-cctv);
+  box-shadow: 0 0 12px rgba(110, 255, 157, 0.75);
+}
+
+body[data-scene="6"] .rail-dot.is-active .rail-pip {
+  background: var(--accent-amber);
+  border-color: var(--accent-amber);
+  box-shadow: 0 0 12px rgba(230, 138, 46, 0.75);
+}
+
+/* ==========================================================================
+   PROLOGUE / TITLE SCREEN
+   ========================================================================== */
+
+.scene-prologue {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-top: 3rem;
+  padding-bottom: 4.5rem;
+}
+
+.prologue-backdrop-svg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: #82a8e8;
+  opacity: 0.55;
+}
+
+.prologue-backdrop-svg svg {
+  width: min(760px, 94vw);
+  height: min(820px, 92vh);
+}
+
+.prologue-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 820px;
+}
+
+.prologue-coords {
+  margin: 0 0 1.4rem;
+  opacity: 0.85;
+}
+
+.title-display {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  color: #f4f7fc;
+  text-shadow: 0 12px 48px rgba(0, 0, 0, 0.75);
+}
+
+.title-the {
+  display: block;
+  font-size: clamp(1.1rem, 2.2vw, 1.65rem);
+  letter-spacing: 0.48em;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.title-main {
+  display: block;
+  font-size: clamp(3.3rem, 9.6vw, 7.2rem);
+}
+
+.prologue-logline {
+  max-width: 530px;
+  margin: 1.75rem auto 2.3rem;
+  font-size: clamp(0.98rem, 1.4vw, 1.12rem);
+  color: #b4bfd2;
+  font-weight: 300;
+}
+
+.prologue-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sound-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(132, 174, 255, 0.38);
+  background: rgba(11, 18, 34, 0.72);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.sound-toggle-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(145, 188, 255, 0.75);
+  box-shadow: 0 0 28px rgba(74, 140, 255, 0.25);
+}
+
+.sound-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #67748b;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+body[data-sound="on"] .sound-toggle-btn {
+  border-color: rgba(126, 176, 255, 0.82);
+  background: rgba(20, 38, 72, 0.72);
+}
+
+body[data-sound="on"] .sound-dot {
+  background: #78b3ff;
+  box-shadow: 0 0 10px #78b3ff;
+}
+
+.mono-hint {
+  margin: 0;
+  font-size: 0.68rem;
+  color: var(--text-dim);
+}
+
+.scroll-cue {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  opacity: 0.82;
+  transition: opacity 0.25s ease;
+}
+
+.scroll-cue:hover {
+  opacity: 1;
+}
+
+.scroll-line {
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0));
+  animation: scrollDrop 2s ease-in-out infinite;
+}
+
+@keyframes scrollDrop {
+  0% { transform: scaleY(0.4); opacity: 0.3; transform-origin: top; }
+  50% { transform: scaleY(1); opacity: 1; transform-origin: top; }
+  100% { transform: scaleY(0.4); opacity: 0.3; transform-origin: bottom; }
+}
+
+/* ==========================================================================
+   CHAPTER 01: 11:00 PM SMARTPHONE CHAT
+   ========================================================================== */
+
+.scene-chat {
+  min-height: 235vh;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+.sticky-stage {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2.25rem 0;
+}
+
+.chat-stage {
+  padding: 1rem 0;
+}
+
+.chat-stage .chapter-header {
+  margin-bottom: 0.9rem;
+}
+
+.chat-experience {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.phone-frame {
+  position: relative;
+  width: min(400px, 92vw);
+  border-radius: 30px;
+  background: linear-gradient(180deg, #0b101b 0%, #070a12 100%);
+  border: 1px solid rgba(90, 145, 255, 0.28);
+  box-shadow:
+    0 25px 70px rgba(0, 0, 0, 0.85),
+    0 0 65px rgba(36, 107, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  padding-bottom: 0.85rem;
+}
+
+.phone-glow {
+  position: absolute;
+  inset: -40px;
+  background: radial-gradient(circle at 50% 45%, rgba(45, 118, 255, 0.14), transparent 70%);
+  pointer-events: none;
+}
+
+.phone-statusbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.72rem 1.25rem 0.45rem;
+}
+
+.phone-notch {
+  width: 78px;
+  height: 18px;
+  border-radius: 999px;
+  background: #020306;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.phone-signal {
+  color: #6ea3ff;
+}
+
+/* Incoming Call Alert Banner from Kavya */
+.incoming-call-banner {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.72rem 0.85rem;
+  border-radius: 18px;
+  background: rgba(14, 21, 36, 0.96);
+  border: 1px solid rgba(118, 170, 255, 0.42);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8);
+  opacity: 0;
+  transform: translateY(-130%);
+  pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.55s var(--ease-cinematic);
+}
+
+.incoming-call-banner[data-state="ringing"] {
+  opacity: 1;
+  transform: translateY(0);
+  animation: phoneVibrate 0.35s linear infinite;
+}
+
+.incoming-call-banner[data-state="fading"] {
+  opacity: 0;
+  transform: translateY(-15px) scale(0.98);
+}
+
+@keyframes phoneVibrate {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-1.5px, 0.5px); }
+  50% { transform: translate(1.5px, -0.5px); }
+  75% { transform: translate(-1px, -0.5px); }
+}
+
+.call-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2b4e8c, #172747);
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #e6f0ff;
+  flex-shrink: 0;
+}
+
+.call-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.call-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  color: #7eb2ff;
+}
+
+.call-name {
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+
+.call-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.call-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.call-pill {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.76rem;
+}
+
+.call-decline {
+  background: rgba(220, 53, 69, 0.25);
+  color: #ff7b88;
+  border: 1px solid rgba(220, 53, 69, 0.5);
+}
+
+.call-accept {
+  background: rgba(38, 184, 102, 0.25);
+  color: #6df0a5;
+  border: 1px solid rgba(38, 184, 102, 0.5);
+  animation: callRingPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes callRingPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(109, 240, 165, 0.4); }
+  50% { box-shadow: 0 0 0 7px rgba(109, 240, 165, 0); }
+}
+
+.chat-contact-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 1.15rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(14, 20, 34, 0.55);
+}
+
+.contact-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #274b87, #13223d);
+  border: 1px solid rgba(117, 166, 255, 0.45);
+  display: grid;
+  place-items: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.contact-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-meta strong {
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.contact-status {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: #7ea8f5;
+}
+
+.chat-messages {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.65rem 0.9rem 0.42rem;
+  min-height: 270px;
+}
+
+.chat-day-divider {
+  text-align: center;
+  margin-bottom: 0.2rem;
+}
+
+.chat-day-divider span {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  color: var(--text-dim);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+}
+
+.msg {
+  max-width: 82%;
+  padding: 0.48rem 0.75rem 0.36rem;
+  border-radius: 14px;
+  font-size: 0.83rem;
+  line-height: 1.38;
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+  transition: opacity 0.42s var(--ease-cinematic), transform 0.42s var(--ease-cinematic);
+}
+
+.msg.is-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.msg p {
+  margin: 0;
+}
+
+.msg time {
+  display: block;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  margin-top: 0.22rem;
+  opacity: 0.62;
+}
+
+.msg-out {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #1d4fb8, #163b8c);
+  color: #eef4ff;
+  border-bottom-right-radius: 4px;
+  box-shadow: 0 4px 18px rgba(24, 72, 180, 0.28);
+}
+
+.msg-in {
+  align-self: flex-start;
+  background: #141b29;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #dde5f2;
+  border-bottom-left-radius: 4px;
+}
+
+.msg-chilling.is-revealed {
+  border-color: rgba(125, 174, 255, 0.45);
+  box-shadow: 0 0 24px rgba(74, 140, 255, 0.18);
+}
+
+.typing-indicator {
+  align-self: flex-start;
+  display: inline-flex;
+  gap: 4px;
+  padding: 0.5rem 0.72rem;
+  border-radius: 12px;
+  background: #141b29;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.typing-indicator.is-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.typing-indicator span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #7faeff;
+  animation: typingBounce 1s infinite ease-in-out;
+}
+
+.typing-indicator span:nth-child(2) { animation-delay: 0.18s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes typingBounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40% { transform: translateY(-4px); opacity: 1; }
+}
+
+.missed-call-chip {
+  margin: 0.25rem 1rem 0;
+  padding: 0.42rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(217, 56, 58, 0.12);
+  border: 1px solid rgba(217, 56, 58, 0.32);
+  color: #ff9c9e;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.missed-call-chip.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.scroll-progress-cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.mini-bar {
+  width: 150px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.mini-bar span {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: var(--accent-blue);
+  transition: width 0.1s linear;
+}
+
+/* ==========================================================================
+   CHAPTER 02: UNDER THE TREE (INTERACTIVE FLASHLIGHT)
+   ========================================================================== */
+
+.scene-tree {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+}
+
+.tree-container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.clue-hud {
+  margin-top: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(126, 176, 255, 0.24);
+  background: rgba(6, 15, 32, 0.72);
+}
+
+#clue-counter {
+  color: #9ec3ff;
+  font-weight: 600;
+}
+
+.clue-instruction {
+  color: var(--text-dim);
+}
+
+.flashlight-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(430px, 65vh, 620px);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(126, 176, 255, 0.2);
+  background: #030712;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85);
+  cursor: crosshair;
+  touch-action: none;
+  --fx: 14%;
+  --fy: 22%;
+}
+
+.tree-base-layer,
+.tree-reveal-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tree-base-layer {
+  opacity: 0.35;
+}
+
+.tree-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Masked spotlight layer */
+.tree-reveal-layer {
+  -webkit-mask-image: radial-gradient(
+    circle 165px at var(--fx) var(--fy),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.92) 38%,
+    rgba(0, 0, 0, 0.28) 70%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: radial-gradient(
+    circle 165px at var(--fx) var(--fy),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.92) 38%,
+    rgba(0, 0, 0, 0.28) 70%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.flashlight-beam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 175px at var(--fx) var(--fy),
+    rgba(218, 232, 255, 0.2) 0%,
+    rgba(130, 178, 255, 0.08) 46%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mix-blend-mode: screen;
+}
+
+.tree-clue {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  max-width: 240px;
+  text-align: left;
+  padding: 0.62rem 0.78rem;
+  border-radius: 6px;
+  border: 1px solid rgba(173, 206, 255, 0.38);
+  background: rgba(5, 13, 28, 0.88);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.tree-clue:hover,
+.tree-clue:focus-visible {
+  border-color: #cfe2ff;
+  outline: none;
+  transform: translate(-50%, -50%) scale(1.03);
+}
+
+.tree-clue.is-discovered {
+  border-color: rgba(145, 210, 255, 0.65);
+}
+
+.clue-tag {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  color: #8ab8ff;
+}
+
+.clue-copy {
+  font-size: 0.78rem;
+  line-height: 1.38;
+  color: #eaf2ff;
+}
+
+/* ==========================================================================
+   CHAPTER 03: THE VOICE BEHIND YOU (GLITCH TWIST)
+   ========================================================================== */
+
+.scene-behind {
+  min-height: 145vh;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.behind-stage {
+  max-width: 1060px;
+  margin: 0 auto;
+}
+
+.behind-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(280px, 1.05fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+.trunk-frame {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(130, 166, 224, 0.22);
+  background: #050a14;
+  box-shadow: 0 24px 65px rgba(0, 0, 0, 0.85);
+}
+
+.trunk-closeup-svg {
+  width: 100%;
+  display: block;
+}
+
+.vanishing-figure {
+  transition: opacity 0.14s steps(2), transform 0.18s steps(2);
+}
+
+.behind-stage[data-twist="after"] .vanishing-figure {
+  opacity: 0;
+  transform: translateX(18px) skewX(-12deg);
+}
+
+.trunk-scan-glitch {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.trunk-frame.is-glitching .trunk-scan-glitch {
+  animation: trunkGlitchBurst 0.5s steps(2) forwards;
+}
+
+@keyframes trunkGlitchBurst {
+  0% {
+    opacity: 0.95;
+    background: linear-gradient(90deg, rgba(255, 60, 110, 0.28), rgba(0, 238, 255, 0.28));
+    transform: translateX(-8px);
+  }
+  30% {
+    opacity: 0.85;
+    background: repeating-linear-gradient(0deg, rgba(238, 247, 255, 0.72) 0 4px, transparent 4px 12px);
+    transform: translateX(9px);
+  }
+  65% {
+    opacity: 0.55;
+    transform: translateX(-4px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+}
+
+.trunk-caption {
+  padding: 0.65rem 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(4, 7, 14, 0.9);
+  color: #8eb2ec;
+  text-align: center;
+}
+
+.behind-stage[data-twist="after"] .trunk-caption {
+  color: #edf3ff;
+  letter-spacing: 0.16em;
+}
+
+.voice-behind-panel {
+  padding: 1.5rem 0;
+  opacity: 0.18;
+  transform: translateY(18px);
+  transition: opacity 0.45s var(--ease-cinematic), transform 0.45s var(--ease-cinematic);
+}
+
+.behind-stage[data-twist="after"] .voice-behind-panel {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.mono-alert-line {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  color: #93bfff;
+  margin: 0 0 0.85rem;
+}
+
+.whisper-quote {
+  margin: 0 0 1.35rem;
+  padding-left: 1.25rem;
+  border-left: 2px solid rgba(154, 198, 255, 0.6);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.75rem, 3vw, 2.45rem);
+  line-height: 1.18;
+  color: #ffffff;
+}
+
+.behind-narration,
+.behind-punchline {
+  font-size: 0.98rem;
+  color: #b7c3d6;
+  margin: 0 0 0.95rem;
+}
+
+.behind-punchline {
+  color: #eef4ff;
+}
+
+.retrigger-glitch-btn {
+  margin-top: 0.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.retrigger-glitch-btn:hover {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ==========================================================================
+   CHAPTER 04: 50 METERS AHEAD (HEADLIGHTS + POV + TENSION CHOICE)
+   ========================================================================== */
+
+.scene-road {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+}
+
+.road-container {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.windshield-stage {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0d0e12;
+  overflow: hidden;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.9);
+}
+
+.pov-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: #12141a;
+}
+
+.pov-indicator-text {
+  color: #d6dde8;
+}
+
+.pov-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: #07080b;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.pov-btn {
+  border: none;
+  background: transparent;
+  padding: 0.44rem 1rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pov-btn.is-active {
+  background: #f1f5fb;
+  color: #090a0d;
+  font-weight: 600;
+  box-shadow: 0 2px 12px rgba(255, 255, 255, 0.25);
+}
+
+.car-viewport {
+  position: relative;
+  height: clamp(320px, 46vh, 420px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(30, 34, 42, 0.7) 0%, #060709 75%);
+}
+
+/* Harsh White Headlight Cones */
+.road-corridor {
+  position: absolute;
+  inset: 0;
+}
+
+.headlight-cone {
+  position: absolute;
+  bottom: 34px;
+  width: 58%;
+  height: 92%;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(244, 249, 255, 0.78) 0%,
+    rgba(232, 242, 255, 0.34) 45%,
+    rgba(215, 232, 255, 0.05) 82%,
+    rgba(215, 232, 255, 0) 100%
+  );
+  filter: blur(5px);
+}
+
+.cone-left {
+  left: 4%;
+  clip-path: polygon(38% 100%, 48% 100%, 72% 12%, 4% 12%);
+}
+
+.cone-right {
+  right: 4%;
+  clip-path: polygon(52% 100%, 62% 100%, 96% 12%, 28% 12%);
+}
+
+.wet-tarmac {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 78%;
+  height: 68%;
+  transform: translateX(-50%);
+  clip-path: polygon(41% 0%, 59% 0%, 100% 100%, 0% 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(195, 212, 232, 0.14) 0%,
+    rgba(46, 54, 68, 0.42) 48%,
+    rgba(18, 20, 26, 0.92) 100%
+  );
+}
+
+.road-centerline {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  bottom: 0;
+  width: 3px;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(235, 242, 252, 0.45) 0 18px,
+    transparent 18px 42px
+  );
+  opacity: 0.45;
+}
+
+.distance-marker {
+  position: absolute;
+  top: 26%;
+  left: 66%;
+  transform: translateX(-50%);
+  color: rgba(235, 244, 255, 0.85);
+  background: rgba(8, 10, 14, 0.78);
+  padding: 0.14rem 0.48rem;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  z-index: 2;
+}
+
+/* The Figure Standing 50 Meters Ahead */
+.road-figure {
+  position: absolute;
+  left: 50%;
+  bottom: 26%;
+  width: 92px;
+  transform: translateX(-50%);
+  transition: opacity 0.22s ease, transform 0.28s ease;
+  z-index: 3;
+}
+
+.road-figure-svg {
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.55));
+}
+
+.road-figure-shadow {
+  position: absolute;
+  left: 50%;
+  top: 90%;
+  width: 44px;
+  height: 170px;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0));
+  clip-path: polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%);
+}
+
+.windshield-stage[data-pov="dhanya"] .road-figure {
+  opacity: 0;
+  transform: translateX(-50%) scale(0.94);
+  pointer-events: none;
+}
+
+/* Car Interior Frame */
+.car-dashboard {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.rearview-mirror {
+  margin: 0.7rem auto 0;
+  padding: 0.26rem 0.95rem;
+  border-radius: 8px;
+  background: rgba(8, 10, 14, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75);
+}
+
+.dash-hood {
+  height: 54px;
+  background: linear-gradient(to top, #08090c 60%, rgba(12, 14, 18, 0.82) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.25rem;
+}
+
+.dash-cluster {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3rem);
+}
+
+.dash-warn {
+  color: #f3f7ff;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.65);
+}
+
+.pov-caption {
+  margin: 0;
+  padding: 1rem 1.35rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #101218;
+  font-size: 0.94rem;
+  color: #cbd5e4;
+}
+
+/* Tension 2-Button Decision */
+.tension-panel {
+  padding: 1.35rem 1.35rem 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0b0c10;
+}
+
+.tension-kicker {
+  color: #e68a2e;
+}
+
+.tension-prompt p {
+  margin: 0.35rem 0 1rem;
+  font-size: 0.96rem;
+  color: #e2e8f2;
+}
+
+.tension-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.tension-btn {
+  text-align: left;
+  padding: 0.95rem 1.1rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease;
+}
+
+.tension-btn:hover {
+  border-color: rgba(255, 255, 255, 0.58);
+  background: rgba(255, 255, 255, 0.07);
+  transform: translateY(-1px);
+}
+
+.tension-btn.is-chosen {
+  border-color: #e68a2e;
+  background: rgba(230, 138, 46, 0.12);
+}
+
+.btn-title {
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.tension-outcome {
+  margin-top: 1.1rem;
+  padding: 1rem 1.15rem;
+  border-radius: 8px;
+  border-left: 3px solid #e68a2e;
+  background: rgba(20, 15, 13, 0.85);
+}
+
+.outcome-badge {
+  color: #f4a450;
+}
+
+.outcome-text {
+  margin: 0.4rem 0 0.55rem;
+  font-size: 0.94rem;
+  color: #dde3ed;
+}
+
+.outcome-convergence {
+  margin: 0;
+  font-size: 0.94rem;
+  font-style: italic;
+  color: #ffd3a3;
+}
+
+/* ==========================================================================
+   CHAPTER 05: WARD 04 — 12:15 AM HOSPITAL CCTV
+   ========================================================================== */
+
+.scene-cctv {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+}
+
+.cctv-container {
+  width: 100%;
+  max-width: 1020px;
+  margin: 0 auto;
+}
+
+body[data-scene="5"] .editorial-heading {
+  color: #c8ffd7;
+}
+
+.cctv-monitor {
+  position: relative;
+  max-width: 860px;
+  margin: 0 auto;
+  border-radius: 10px;
+  border: 2px solid rgba(110, 255, 157, 0.35);
+  background: #041208;
+  overflow: hidden;
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.92),
+    0 0 55px rgba(72, 224, 120, 0.12);
+}
+
+.mono-cctv {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: #82ffaa;
+  text-shadow: 0 0 8px rgba(110, 255, 157, 0.45);
+}
+
+.cctv-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1.15rem;
+  background: rgba(4, 22, 10, 0.88);
+  border-bottom: 1px solid rgba(110, 255, 157, 0.22);
+}
+
+.rec-group {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff3b47;
+  box-shadow: 0 0 10px #ff3b47;
+  animation: recBlink 1.1s steps(2) infinite;
+}
+
+@keyframes recBlink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0.18; }
+}
+
+.cctv-room {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 960 / 500;
+  background: #06180b;
+  overflow: hidden;
+}
+
+/* Floating Monochrome Jasmine Petals inside Ward 04 CCTV */
+.cctv-petals {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.cctv-petals .petal {
+  position: absolute;
+  top: -12%;
+  width: 11px;
+  height: 5px;
+  border-radius: 80% 10% 80% 10%;
+  background: rgba(182, 255, 206, 0.55);
+  box-shadow: 0 0 8px rgba(135, 255, 175, 0.35);
+  animation: petalDrift 11s linear infinite;
+}
+
+.cctv-petals .p1 { left: 14%; animation-duration: 10.5s; animation-delay: 0s; }
+.cctv-petals .p2 { left: 32%; animation-duration: 13s; animation-delay: -3.2s; width: 9px; height: 4px; }
+.cctv-petals .p3 { left: 54%; animation-duration: 9.8s; animation-delay: -6.1s; }
+.cctv-petals .p4 { left: 68%; animation-duration: 12.2s; animation-delay: -1.8s; width: 12px; height: 5px; }
+.cctv-petals .p5 { left: 82%; animation-duration: 11.4s; animation-delay: -4.7s; width: 8px; height: 4px; }
+.cctv-petals .p6 { left: 43%; animation-duration: 14s; animation-delay: -8.4s; }
+
+@keyframes petalDrift {
+  0% {
+    transform: translate(0, -10px) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate(26px, 210px) rotate(140deg);
+    opacity: 0.55;
+  }
+  88% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate(-18px, 440px) rotate(290deg);
+    opacity: 0;
+  }
+}
+
+.cctv-room-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Corner Lens Brackets */
+.cctv-corners span {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-color: rgba(130, 255, 170, 0.55);
+  border-style: solid;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.cctv-corners span:nth-child(1) { top: 14px; left: 14px; border-width: 2px 0 0 2px; }
+.cctv-corners span:nth-child(2) { top: 14px; right: 14px; border-width: 2px 2px 0 0; }
+.cctv-corners span:nth-child(3) { bottom: 14px; left: 14px; border-width: 0 0 2px 2px; }
+.cctv-corners span:nth-child(4) { bottom: 14px; right: 14px; border-width: 0 2px 2px 0; }
+
+/* Dashed Red Motion-Detection Box over EMPTY space next to bed */
+.motion-detect-box {
+  position: absolute;
+  left: 61%;
+  top: 29%;
+  width: 19%;
+  height: 49%;
+  border: 2px dashed #ff3f4b;
+  background: rgba(255, 45, 62, 0.06);
+  box-shadow: inset 0 0 18px rgba(255, 45, 62, 0.18), 0 0 18px rgba(255, 45, 62, 0.25);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.35rem 0.45rem;
+  animation: motionJitter 2.4s ease-in-out infinite;
+}
+
+@keyframes motionJitter {
+  0%, 100% { transform: translate(0, 0); border-color: rgba(255, 63, 75, 0.95); }
+  25% { transform: translate(2px, -1px); }
+  50% { transform: translate(-1px, 2px); border-color: rgba(255, 63, 75, 0.55); }
+  75% { transform: translate(1px, 1px); }
+}
+
+.motion-header,
+.motion-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.3rem;
+  font-size: 0.58rem;
+  color: #ff7a84;
+  text-shadow: 0 0 6px rgba(255, 63, 75, 0.65);
+}
+
+.motion-reticle {
+  width: 14px;
+  height: 14px;
+  margin: auto;
+  border: 1px solid rgba(255, 92, 104, 0.75);
+  border-radius: 50%;
+  opacity: 0.75;
+}
+
+.cctv-hud-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.85rem 1.15rem;
+  background: rgba(3, 18, 8, 0.92);
+  border-top: 1px solid rgba(110, 255, 157, 0.25);
+}
+
+.ecg-module {
+  flex: 1 1 380px;
+}
+
+.ecg-label-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.ecg-status-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  padding: 0.18rem 0.52rem;
+  border-radius: 3px;
+  background: rgba(110, 255, 157, 0.18);
+  border: 1px solid rgba(110, 255, 157, 0.55);
+  color: #a9ffc3;
+}
+
+.ecg-svg {
+  width: 100%;
+  max-width: 440px;
+  height: 46px;
+  display: block;
+}
+
+.ecg-trace {
+  stroke-dasharray: 560;
+  stroke-dashoffset: 560;
+  animation: ecgSweep 2.4s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(110, 255, 157, 0.7));
+}
+
+@keyframes ecgSweep {
+  0% { stroke-dashoffset: 560; }
+  85% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: -120; opacity: 0.35; }
+}
+
+.cctv-note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  text-align: right;
+  font-size: 0.65rem;
+  opacity: 0.85;
+}
+
+/* ==========================================================================
+   CHAPTER 06: THE BOUNDARY REVEAL (CASE DOSSIER & REPLAY)
+   ========================================================================== */
+
+.scene-dossier {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding-bottom: 5.5rem;
+}
+
+.dossier-container {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.case-dossier-card {
+  position: relative;
+  border-radius: 12px;
+  padding: clamp(1.5rem, 3.8vw, 2.75rem);
+  background:
+    linear-gradient(160deg, rgba(42, 10, 14, 0.92) 0%, rgba(20, 5, 7, 0.96) 100%);
+  border: 1px solid rgba(230, 138, 46, 0.34);
+  box-shadow:
+    0 32px 95px rgba(0, 0, 0, 0.9),
+    0 0 60px rgba(176, 36, 36, 0.16);
+}
+
+.dossier-top-strip {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(230, 138, 46, 0.22);
+}
+
+.dossier-title {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 2.8vw, 2.05rem);
+  font-weight: 600;
+  color: #fce7cf;
+}
+
+.classified-stamp {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  color: #ff8c78;
+  border: 2px solid rgba(255, 106, 86, 0.6);
+  padding: 0.32rem 0.72rem;
+  border-radius: 3px;
+  transform: rotate(-2deg);
+}
+
+.dossier-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  margin: 1.65rem 0;
+}
+
+.dossier-kicker {
+  margin: 0 0 0.75rem;
+  color: #f3a756;
+}
+
+.dossier-block p {
+  margin: 0 0 0.9rem;
+  font-size: 0.95rem;
+  color: #e4d4cc;
+}
+
+.dossier-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dossier-timeline li {
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  color: #dfccc2;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px dashed rgba(230, 138, 46, 0.18);
+}
+
+.dossier-timeline time {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: #f3a756;
+  padding-top: 0.14rem;
+}
+
+.dossier-closing {
+  margin-top: 1.25rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid rgba(230, 138, 46, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.35rem;
+}
+
+.closing-epigraph {
+  margin: 0;
+  max-width: 640px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  color: #ffebd4;
+}
+
+.dossier-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.replay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 167, 86, 0.65);
+  background: linear-gradient(135deg, rgba(168, 32, 32, 0.45), rgba(194, 96, 20, 0.35));
+  color: #fff2e0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.replay-btn:hover {
+  transform: translateY(-2px);
+  border-color: #ffd099;
+  box-shadow: 0 0 32px rgba(230, 138, 46, 0.35);
+}
+
+/* ==========================================================================
+   RESPONSIVE ADJUSTMENTS & REDUCED MOTION
+   ========================================================================== */
+
+@media (max-width: 860px) {
+  .behind-grid,
+  .dossier-grid,
+  .tension-buttons {
+    grid-template-columns: 1fr;
+  }
+
+  .scene-behind {
+    min-height: auto;
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+
+  .behind-stage {
+    position: relative;
+    min-height: auto;
+  }
+
+  .cctv-note {
+    text-align: left;
+  }
+
+  .chapter-rail {
+    right: 0.55rem;
+  }
+
+  .rail-label {
+    display: none;
+  }
+
+  .tree-clue {
+    max-width: 175px;
+    padding: 0.45rem 0.55rem;
+  }
+
+  .clue-copy {
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-height: 760px) {
+  .chat-stage .chapter-lead {
+    display: none;
+  }
+
+  .chat-messages {
+    min-height: 270px;
+    gap: 0.36rem;
+  }
+
+  .msg {
+    padding: 0.46rem 0.72rem 0.34rem;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .scene {
+    padding-left: 1rem;
+    padding-right: 1.9rem;
+  }
+
+  .floating-sound-btn {
+    top: 0.85rem;
+    right: 0.85rem;
+    padding: 0.4rem 0.7rem;
+  }
+
+  .motion-detect-box {
+    left: 56%;
+    width: 31%;
+    top: 25%;
+    height: 52%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .film-grain,
+  .scroll-line,
+  .rec-dot,
+  .ecg-trace,
+  .motion-detect-box,
+  .incoming-call-banner[data-state="ringing"] {
+    animation: none !important;
+  }
+
+  .ecg-trace {
+    stroke-dashoffset: 0;
+  }
+}
